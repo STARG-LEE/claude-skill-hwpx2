@@ -1,0 +1,20 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+
+# OS
+Thumbs.db
+.DS_Store
+
+# Skill build / eval artifacts (not part of the published skill)
+*-workspace/
+evals/
+*.skill
+
+# Generated previews / outputs
+*_preview.html
+*_preview.pdf
+*_preview_p*.png
