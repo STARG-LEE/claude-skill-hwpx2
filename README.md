@@ -25,7 +25,7 @@
 
 ```bash
 # 1) 스킬 설치 (Claude Code 사용자 스킬 디렉터리로 복사)
-git clone https://github.com/<OWNER>/claude-skill-hangul-docs ~/.claude/skills/hangul-docs
+git clone https://github.com/STARG-LEE/claude-skill-hwpx2 ~/.claude/skills/hangul-docs
 
 # 2) 외부 도구
 npm install -g kordoc                                   # 읽기·생성·양식 (Node)
