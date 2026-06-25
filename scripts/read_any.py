@@ -13,7 +13,9 @@ gracefully so the command still returns something useful if a tool is missing.
   - .pdf  -> pdftotext -enc UTF-8 (Korean-safe) -> PyMuPDF
 """
 import argparse, os, subprocess, sys, io
-sys.stdout = io.TextIOWrapper(sys.stdout.buffer, encoding="utf-8", errors="replace")
+# NOTE: do NOT rewrap sys.stdout at import time — other scripts import this module,
+# and re-wrapping a second time closes the shared stdout buffer. Reconfigure only
+# when run as a script (see main()).
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import _env
 
@@ -74,7 +76,21 @@ def read_pdf(path, fmt):
     return "\n".join(p.get_text() for p in doc), "PyMuPDF"
 
 
+def extract(path, fmt="markdown"):
+    """Public helper: return extracted text for any supported format (used by other scripts)."""
+    ext = os.path.splitext(path)[1].lower()
+    reader = {".hwpx": read_hwpx, ".hwp": read_hwp, ".pdf": read_pdf}.get(ext)
+    if not reader:
+        raise ValueError(f"unsupported extension: {ext}")
+    text, _tool = reader(path, fmt)
+    return text
+
+
 def main():
+    try:
+        sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+    except Exception:
+        pass
     ap = argparse.ArgumentParser()
     ap.add_argument("input")
     ap.add_argument("-o", "--output")

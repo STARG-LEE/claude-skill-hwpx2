@@ -17,6 +17,11 @@
 | **양식 채우기** (기존 hwpx 빈칸 치환) | `kordoc fill <양식.hwpx> -f '키=값' -o out.hwpx` | ❌ |
 | **검증** (생성물 손상 사전점검) | `python scripts/validate_hwpx.py <out.hwpx>` | ❌ |
 | **미리보기** (hwpx/md/html → PDF + 썸네일) | `python scripts/preview_doc.py <입력> -o out.pdf` | ❌ |
+| **변환** (hwpx → docx / md / txt) | `python scripts/convert_doc.py <입력> --to docx` | ❌ |
+| **비교·신구대조** (두 문서 차이) | `python scripts/compare_doc.py <old> <new>` | ❌ |
+| **교정추적** (한 hwpx 변경내용) | `python scripts/compare_doc.py --changes <rev.hwpx>` | ❌ |
+| **정밀편집·고급생성** (셀·체크박스·색·이미지) | [references/advanced.md](references/advanced.md) | ❌ |
+| **최종 .hwp 저장 / hwp→hwpx 충실 변환 / 네이티브 PDF** | (한컴 COM 필요 — 범위 밖) | ✅ |
 
 > 핵심 설계: 한글 양식은 **표(table) 안에 실제 내용**이 담긴다. 형식별로 표를 살리는 "최선의 도구"를 먼저 쓰고
 > 없으면 자동 폴백하며, 생성물은 반드시 **재오픈 검증**으로 "열면 글자가 안 보이는" 손상을 막는다.
@@ -36,6 +41,10 @@ pip install python-hwpx pyhwp PyMuPDF lxml olefile markdown   # 검증·추출·
 
 설치 확인: `python ~/.claude/skills/hangul-docs/scripts/_env.py` (잡힌 도구를 출력, 없으면 `None`).
 도구 경로는 환경변수로 덮어쓸 수 있다: `KORDOC`, `BROWSER_BIN`, `PDFTOTEXT`, `HWPX_SKILL_DIR`.
+
+> **선택 의존성:** 교정추적(track-changes)과 정밀편집·고급생성([references/advanced.md](references/advanced.md))은
+> [STARG-LEE/claude-skill-hwpx](https://github.com/STARG-LEE/claude-skill-hwpx) 엔진을 활용한다.
+> `~/.claude/skills/hwpx`에 있으면 자동 사용(`HWPX_SKILL_DIR`로 경로 지정 가능). 없어도 나머지 기능은 모두 동작한다.
 
 ## 사용 예 / Usage
 

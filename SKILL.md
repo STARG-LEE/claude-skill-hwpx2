@@ -3,11 +3,13 @@ name: hangul-docs
 description: >-
   한컴오피스 없이 한글문서(.hwp/.hwpx)와 PDF를 읽고·분석하고·생성하고·검증하고·PDF로 미리보는 통합 툴킷.
   읽기는 .hwp/.hwpx/PDF에서 표를 보존한 Markdown 추출, 생성은 Markdown→HWPX(보고서·기안문·계획서·통지·회의록
-  공문서 서식), 양식은 빈칸/플레이스홀더 채우기, 검증은 생성물 손상 사전점검, 미리보기는 HWPX/MD→HTML→PDF 렌더.
-  사용자가 "hwp/hwpx 읽어줘·내용 추출", "한글파일/공문서로 만들어", "보고서·기안문·계획서·회의록을 hwpx로",
-  "양식 빈칸 채워줘", "hwp를 markdown으로", "연구개발계획서·제안서·공문 작성", "hwpx 미리보기/PDF로 변환",
-  "한글문서 표 뽑아줘" 등 한글(HWP/HWPX) 문서를 다루는 작업을 요청하면 한컴 설치 여부와 무관하게 이 스킬을 사용.
-  NTIS·정부 R&D 공고문·RFP·연구개발계획서 작업에도 그대로 적용.
+  공문서 서식), 양식은 빈칸/플레이스홀더 채우기, 검증은 생성물 손상 사전점검, 미리보기는 HWPX/MD→HTML→PDF 렌더,
+  변환은 hwpx→docx/md/txt, 비교는 두 문서 신구대조와 한 파일의 교정추적(변경내용), 그리고 셀·체크박스·표 행 등 정밀 편집과
+  색·셀병합·이미지가 든 고급 표 생성까지. 사용자가 "hwp/hwpx 읽어줘·내용 추출", "한글파일/공문서로 만들어",
+  "보고서·기안문·계획서·회의록을 hwpx로", "양식 빈칸 채워줘", "셀/체크박스 채워줘", "hwp를 markdown/word로",
+  "두 문서 뭐가 바뀌었는지·신구대조", "교정추적 변경내용 봐줘", "연구개발계획서·제안서·공문 작성",
+  "hwpx 미리보기/PDF로 변환", "한글문서 표 뽑아줘" 등 한글(HWP/HWPX) 문서를 다루는 작업을 요청하면
+  한컴 설치 여부와 무관하게 이 스킬을 사용. NTIS·정부 R&D 공고문·RFP·연구개발계획서 작업에도 그대로 적용.
 ---
 
 # 한글문서 통합 툴킷 (hangul-docs)
@@ -29,7 +31,12 @@ description: >-
 | **양식 채우기** (기존 hwpx 빈칸 치환) | `kordoc fill <양식.hwpx> -f '키=값,키=값' -o out.hwpx` | ❌ |
 | **검증** (생성물 손상 사전점검) | `python scripts/validate_hwpx.py <out.hwpx>` | ❌ |
 | **미리보기** (hwpx/md/html → PDF + 썸네일) | `python scripts/preview_doc.py <입력> -o out.pdf` | ❌ |
-| **최종 .hwp 저장 / 정밀 레이아웃** | (한컴 COM 필요 — 범위 밖) | ✅ |
+| **변환** (hwpx → docx / md / txt) | `python scripts/convert_doc.py <입력> --to docx` | ❌ |
+| **비교·신구대조** (두 문서 차이) | `python scripts/compare_doc.py <old> <new>` | ❌ |
+| **교정추적** (한 hwpx의 변경내용) | `python scripts/compare_doc.py --changes <rev.hwpx>` | ❌ |
+| **정밀 편집** (셀 채우기·체크박스·표 행 추가) | → [references/advanced.md](references/advanced.md) | ❌ |
+| **고급 생성** (색·셀병합·이미지·머리말) | → [references/advanced.md](references/advanced.md) | ❌ |
+| **최종 .hwp 저장 / hwp→hwpx 충실 변환 / 네이티브 PDF** | (한컴 COM 필요 — 범위 밖) | ✅ |
 
 ## 표준 워크플로우
 
@@ -125,6 +132,38 @@ python scripts/preview_doc.py 결과.hwpx -o 미리보기.pdf   # hwpx/md/html �
 HWPX(또는 Markdown/HTML)를 스타일 적용된 HTML로 바꾼 뒤 헤드리스 브라우저로 PDF를 인쇄하고,
 1페이지 PNG 썸네일도 만든다. 만든 PNG는 Read 도구로 열어 레이아웃을 눈으로 확인할 수 있다.
 한컴의 정밀 조판과는 다르지만, 내용·표·구조 확인용으로 충분하다.
+
+## 6. 변환 — `convert_doc.py` (hwpx → docx / md / txt)
+
+생성·수령한 hwpx를 다른 편집 가능한 형식으로 옮긴다(한컴 불필요).
+
+```bash
+python scripts/convert_doc.py 보고서.hwpx --to docx -o 보고서.docx   # Word로 이어서 편집
+python scripts/convert_doc.py 보고서.hwpx --to md                    # Markdown
+python scripts/convert_doc.py 양식.hwp   --to txt                    # .hwp는 md/txt만(내용 추출)
+```
+
+`.hwp → .hwpx`의 **충실한** 변환과 네이티브 PDF는 한컴이 필요하다. `.hwp`의 *내용*만 옮길 때는 `read_any.py`로 추출 후 `kordoc generate`로 새로 만드는 경로를 쓴다.
+
+## 7. 비교·교정추적 — `compare_doc.py`
+
+"비교"는 두 뜻이다 — **(A) 서로 다른 두 파일의 차이(신구대조)**, **(B) 한 파일에 박제된 교정추적(변경이력)**. 둘 다 지원한다.
+
+```bash
+# (A) 신구대조 — 형식 혼합 가능(.hwp/.hwpx/.pdf), 내용 기준 unified diff + 가감 줄 수
+python scripts/compare_doc.py 구버전.hwpx 신버전.hwpx
+
+# (B) 교정추적 — 한 hwpx 안의 삽입/삭제 변경내용("뭐가 고쳐졌나")
+python scripts/compare_doc.py --changes 검토본.hwpx
+```
+
+교정추적은 STARG-LEE `hwpx` 스킬을 활용한다(설치돼 있으면 자동, `HWPX_SKILL_DIR`로 지정 가능).
+
+## 8. 정밀 편집 · 고급 생성 (필요 시) → references/advanced.md
+
+`kordoc generate`(서식)·`kordoc fill`(빈칸)로 안 되는 **세밀한 작업** — 특정 셀만 교체, 체크박스 토글, 표 행 추가,
+색·셀병합·이미지·머리말/꼬리말이 들어간 표 생성 — 은 **[references/advanced.md](references/advanced.md)** 에 정리했다.
+이런 요청(예: "양식 3번 표 2행에 체크 표시", "배경색 넣은 표로 시간표 만들어")이 오면 그 파일을 읽고 따른다.
 
 ## 의존 도구 / 설치
 
