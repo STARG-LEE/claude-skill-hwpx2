@@ -107,9 +107,12 @@ kordoc generate 본문.md -o 결과.hwpx --preset 계획서 --font myeongjo
 기존 hwpx 양식의 빈칸·라벨에 값을 넣는다(서식 보존).
 
 ```bash
-kordoc fill 신청서.hwpx -f '성명=홍길동,전화=010-1234-5678,과제명=AI 통합돌봄' -o 작성본.hwpx
+# 주의: 이 버전의 kordoc fill은 채운 hwpx를 stdout으로 내보낸다 → 파일로 받으려면 리다이렉트.
+kordoc fill 신청서.hwpx -f '성명=홍길동,전화=010-1234-5678,과제명=AI 통합돌봄' --silent > 작성본.hwpx
+kordoc fill 신청서.hwpx --dry-run            # 먼저 채울 수 있는 필드(라벨) 목록만 확인
 ```
 
+채운 뒤 `python scripts/read_any.py 작성본.hwpx --format text`로 값이 들어갔는지 확인한다.
 원본이 `.hwp`라면 먼저 hwpx가 필요하다. 한컴이 없으면 `.hwp`→`.hwpx` 무손실 변환은 제한되므로,
 이 경우 본문을 `read_any.py`로 읽어 Markdown으로 재작성 후 `kordoc generate`로 새로 만드는 편이 안전하다.
 
